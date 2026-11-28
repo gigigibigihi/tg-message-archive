@@ -32,8 +32,12 @@ export async function botId() {
   return Number(me.id);
 }
 
-/** Разрешённые адреса Mini App — только хосты tgcloud, чтобы в кнопки не попало чужое. */
-export const isAppUrl = (u) => typeof u === 'string' && /^https:\/\/app\d+\.tgcloud\.ai\/?$/.test(u);
+/**
+ * Разрешённые адреса Mini App — только хосты tgcloud и быстрые туннели Cloudflare своего
+ * рантайма (selfhost/), чтобы в кнопки не попало чужое.
+ */
+export const isAppUrl = (u) => typeof u === 'string'
+  && /^https:\/\/(app\d+\.tgcloud\.ai|[a-z0-9]+(-[a-z0-9]+)*\.trycloudflare\.com)\/?$/.test(u);
 
 export async function instanceAppUrl() {
   const v = await getMeta('app_url');

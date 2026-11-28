@@ -279,7 +279,7 @@ export default async function admin(input = {}) {
     if (input.setAppUrl == null || input.setAppUrl === '') { await delMeta('app_url'); return { ok: true, appUrl: null }; }
     const url = String(input.setAppUrl).replace(/\/$/, '');
     // Только хост платформы: по этому адресу уведомления открывают Mini App с initData владельца.
-    if (!isAppUrl(url)) return { ok: false, error: 'setAppUrl: нужен адрес вида https://app<id>.tgcloud.ai' };
+    if (!isAppUrl(url)) return { ok: false, error: 'setAppUrl: нужен адрес вида https://app<id>.tgcloud.ai (или https://<имя>.trycloudflare.com для selfhost/)' };
     await setMeta('app_url', url);
     return { ok: true, appUrl: url };
   }
