@@ -162,6 +162,18 @@ describe("адрес Mini App инстанса", () => {
     expect(apiMock.callsOf("setChatMenuButton").length).toBe(2);
   });
 
+  it("setProfile: описание бота по умолчанию английское, для ru/uk/be/kk — русское, в пределах лимитов", async () => {
+    expect(await admin({ setProfile: true })).toEqual({ ok: true, profile: "set" });
+    const desc = apiMock.callsOf("setMyDescription");
+    const short = apiMock.callsOf("setMyShortDescription");
+    expect(desc.map((c: any) => c.language_code)).toEqual([undefined, "ru", "uk", "be", "kk"]);
+    expect(short.map((c: any) => c.language_code)).toEqual([undefined, "ru", "uk", "be", "kk"]);
+    expect(desc[0].description).toContain("Message Keeper");
+    expect(desc[1].description).toContain("Хранитель сообщений");
+    for (const c of desc) expect(c.description.length).toBeLessThanOrEqual(512);
+    for (const c of short) expect(c.short_description.length).toBeLessThanOrEqual(120);
+  });
+
   it("мусор в app_url не попадает в кнопку", async () => {
     await setMeta("app_url", "https://evil.example");
     expect(await openTarget("e1")).toEqual({ url: "https://t.me/archive_test_bot?startapp=e1" });

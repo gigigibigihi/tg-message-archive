@@ -6,6 +6,8 @@
 //   Кнопка меню:       npm run admin -- '{"setMenuButton": true}' — кнопка слева от поля ввода в чате
 //                      с ботом открывает Mini App; уже настроенную не трогает. Свой текст и замена:
 //                      '{"setMenuButton": {"text": "Open", "force": true}}'
+//   Профиль бота:      npm run admin -- '{"setProfile": true}' — описание и короткое описание бота
+//                      (ru и en); деплой из CI задаёт их сам
 //   Сбросить пробу:    npm run admin -- '{"resetCapability": "cap_profile_photos"}'
 //   Повторить копии:   npm run admin -- '{"retryFailedMirrors": 123456}'
 //   Пересборки:        '{"rebuildChats": {"all": true}}', '{"rebuildDailyStats": {"owner": 1}}', '{"rebuildFts": …}'
@@ -30,7 +32,7 @@ import { buildAllChats, buildDaily } from './repo/chats.js';
 import { tzOffsetMinutes } from './util.js';
 import { eraseOwner } from './jobs.js';
 import { recentErrors, sendView } from './runtime.js';
-import { COMMANDS } from './commands.js';
+import { COMMANDS, RU_MENU_CODES } from './commands.js';
 import { h, blocks, table, list, p, escapeHtml, formatTime } from './text.js';
 import { VERSION, COMMIT, BUILT_AT } from './version.js';
 import { t } from './i18n.js';
@@ -214,9 +216,42 @@ async function setMenuButton(o = {}) {
   return { ok: true, menuButton: 'set', url: `${url}/`, text };
 }
 
+/**
+ * Описание профиля бота: его видно в карточке бота и в пустом чате до первого /start.
+ * Лимиты Bot API: description — 512 символов, short_description — 120.
+ */
+const PROFILE = {
+  ru: {
+    description: '👁 Хранитель сообщений сохраняет удалённые и изменённые сообщения в ваших личных чатах.\n\n'
+      + '🗑 Удалённые сообщения и файлы\n✏️ Все версии правок\n🔥 Одноразовые фото, видео и голосовые\n🔔 Уведомления сразу в этот чат\n\n'
+      + 'Как подключить: Настройки → Аккаунт → Автоматизация чатов → добавьте этого бота. Premium не нужен. Ваши данные видите только вы.',
+    short: 'Сохраняет удалённые и изменённые сообщения из ваших личных чатов. Premium не нужен.',
+  },
+  en: {
+    description: '👁 Message Keeper saves deleted and edited messages in your private chats.\n\n'
+      + '🗑 Deleted messages and files\n✏️ Every version of an edit\n🔥 View-once photos, videos and voice messages\n🔔 Instant notifications in this chat\n\n'
+      + 'How to connect: Settings → Account → Chat Automation → add this bot. No Premium needed. Only you can see your data.',
+    short: 'Saves deleted and edited messages from your private chats. No Premium needed.',
+  },
+};
+
+/** Английское описание — по умолчанию, русское — для тех же языков, что и русское меню команд. */
+async function setProfile() {
+  /** @param {'ru' | 'en'} lang @param {string} [language_code] */
+  const set = async (lang, language_code) => {
+    const scope = language_code ? { language_code } : {};
+    await api.setMyDescription({ description: PROFILE[lang].description, ...scope });
+    await api.setMyShortDescription({ short_description: PROFILE[lang].short, ...scope });
+  };
+  await set('en');
+  for (const code of RU_MENU_CODES) await set('ru', code);
+  return { ok: true, profile: 'set' };
+}
+
 /** @param {Record<string, any>} input */
 export default async function admin(input = {}) {
   if (input.selftest) return { ok: true, ...(await selftest()) };
+  if (input.setProfile) return setProfile();
   if ('setPrice' in input) {
     // Правила Telegram: у бота с платежами должен быть контакт поддержки (/paysupport).
     if (input.setPrice != null && !(await getMeta('paysupport'))) return { ok: false, error: 'Сначала задайте контакт поддержки: {"setPaySupport": "@username"}' };

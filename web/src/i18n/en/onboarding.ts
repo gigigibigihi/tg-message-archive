@@ -2,8 +2,8 @@ import type { Translation } from '../ru';
 import type { onboarding as ru } from '../ru/onboarding';
 
 export const onboarding: Translation<typeof ru> = {
-  'onboarding.title': 'Chat archive',
-  'onboarding.lead': 'The bot saves deleted and edited messages from your private chats.',
+  'onboarding.title': 'Message Keeper',
+  'onboarding.lead': 'Catches deleted and edited messages in your private chats — nothing gets lost.',
   'onboarding.feat.deleted': 'Deleted messages',
   'onboarding.feat.deletedText': 'Text and files stay with you, even if the other person erased everything.',
   'onboarding.feat.edits': 'Every version of edits',

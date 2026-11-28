@@ -1,10 +1,13 @@
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 
-const ROOT = path.dirname(new URL(import.meta.url).pathname);
+// fileURLToPath, а не URL.pathname: на Windows pathname даёт «/C:/…», и правило ниже
+// считало бы любой импорт выходящим за tgcloud/.
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const TGCLOUD = path.join(ROOT, 'tgcloud');
 
 /** Правило платформы: в tgcloud/ импорт — только `sdk`/`sdk/*` или относительный путь с `.js`. */

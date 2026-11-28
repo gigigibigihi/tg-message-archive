@@ -1,0 +1,52 @@
+# Заметка для продолжения работы
+
+Этот файл — чтобы продолжить настройку бота на другом компьютере (или в новой сессии ИИ-ассистента)
+без потери контекста. Токенов и личных данных здесь нет и быть не должно: репозиторий публичный.
+
+## Что это
+
+Форк [dendy142/tg-message-archive](https://github.com/dendy142/tg-message-archive) — Telegram-бот
+и Mini App, которые сохраняют удалённые и изменённые сообщения в личных чатах. Работает бесплатно
+на Telegram Serverless, выкладка — через GitHub Actions этого форка. Бот — для себя и пары друзей:
+каждый подключает его к своему аккаунту и видит только свои данные.
+
+## Что решили
+
+- **Название** нейтральное: «Хранитель сообщений» (ru) / «Message Keeper» (en).
+- **Стиль Mini App** — фиолетовый акцент с градиентом вместо цвета кнопок темы Telegram; фон и
+  текст по-прежнему из темы, светлая и тёмная работают. Всё в `web/src/theme.css` (переменные
+  `--brand*`).
+- **Описание профиля бота** (карточка бота и экран до /start) ставит деплой сам: команда
+  `{"setProfile": true}` в `tgcloud/lib/admin.js`, тексты — в `PROFILE` там же.
+- Деплой — **через GitHub Actions** (не с компьютера): токен хранится только в секретах GitHub.
+
+## Что сделано
+
+- [x] Форк создан, правки оформления и названия внесены, тест на `setProfile` добавлен.
+- [x] Исправлен линтер на Windows (`eslint.config.js`: `fileURLToPath` вместо `URL.pathname`).
+
+## Что осталось (по порядку, подробности — `docs/deploy.md`)
+
+1. @BotFather → бот → **Bot Settings → Business Mode** → включить.
+2. @BotFather → бот → **Serverless → Enable**, затем **CLI Access → Access token** — скопировать.
+3. В форке на GitHub: вкладка **Actions** → кнопка включения workflow (у форков они выключены).
+4. В форке: **Settings → Secrets and variables → Actions → New repository secret**,
+   имя `TGCLOUD_TOKEN`, значение — токен из шага 2. Вставлять самому, никому не показывать.
+5. **Actions → Deploy to Telegram Serverless → Run workflow**, дождаться зелёного.
+6. @BotFather → **Bot Settings → Configure Mini App** → адрес `https://app<цифры>.tgcloud.ai/`
+   (цифры — начало токена до двоеточия; адрес печатает деплой в строке `Static:`).
+7. Telegram: **Настройки → Аккаунт → Автоматизация чатов** → добавить бота.
+8. По желанию: `/id` боту → переменная репозитория `OPERATOR_ID` → деплой ещё раз.
+
+## Как продолжить на другом компьютере
+
+```powershell
+git clone https://github.com/<ваш-логин>/tg-message-archive.git
+cd tg-message-archive
+npm ci
+```
+
+Дальше открыть эту папку в Claude Code и попросить: «прочитай docs/HANDOFF.md и продолжай».
+
+На Windows с длинными путями git может падать с `Filename too long` — помогает
+`git config --global core.longpaths true` перед клоном.

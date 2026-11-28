@@ -124,6 +124,9 @@ jobs:
           else
             echo "::warning::APP_URL: нужен адрес вида https://app<id>.tgcloud.ai — адрес Mini App не записан, кнопки уведомлений останутся ссылками"
           fi
+          # Описание профиля бота (ru/en); сбой не валит деплой.
+          node scripts/admin.mjs '{"setProfile": true}' \
+            || echo "::warning::Описание бота задать не удалось — его можно поставить в @BotFather → Edit Bot → Edit Description"
           if [ -z "$OPERATOR_ID" ]; then
             echo "OPERATOR_ID не задана — оператора не назначаю."
           elif printf '%s' "$OPERATOR_ID" | grep -Eq '^[0-9]+$'; then

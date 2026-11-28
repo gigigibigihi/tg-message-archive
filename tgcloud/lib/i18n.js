@@ -105,7 +105,7 @@ const RU = {
   'notify.oneTime.title': '🔥 Одноразовое сохранено',
   'notify.oneTime.footer': 'оригинал забэкаплен до открытия',
 
-  'notify.connected.title': '✅ Подключено',
+  'notify.connected.title': '✅ Хранитель сообщений подключён',
   'notify.connected.body': 'Сохраняю удалённые и изменённые сообщения из твоих личных чатов и присылаю уведомления сюда.',
   'notify.connected.li1': 'Ловятся только разрешённые чаты',
   'notify.connected.li2': 'Только с момента подключения',
@@ -281,7 +281,7 @@ const RU = {
   'bot.cb.alreadyDeleted': 'Событие уже удалено',
   'bot.cb.deletedFromArchive': 'Удалено из архива',
 
-  'bot.hint.title': '👁 Архив',
+  'bot.hint.title': '👁 Хранитель сообщений',
   'bot.hint.body': 'Открой приложение — там лента, чаты, поиск и настройки. Команды — /help.',
   'bot.hint.footer': 'Подключение бота: {path}',
 
@@ -428,7 +428,7 @@ const EN = {
   'notify.oneTime.title': '🔥 View-once media saved',
   'notify.oneTime.footer': 'the original was backed up before it was opened',
 
-  'notify.connected.title': '✅ Connected',
+  'notify.connected.title': '✅ Message Keeper is connected',
   'notify.connected.body': 'I save deleted and edited messages from your private chats and send notifications here.',
   'notify.connected.li1': 'Only the chats you allow are captured',
   'notify.connected.li2': 'Only from the moment of connection',
@@ -604,7 +604,7 @@ const EN = {
   'bot.cb.alreadyDeleted': 'The event is already deleted',
   'bot.cb.deletedFromArchive': 'Deleted from the archive',
 
-  'bot.hint.title': '👁 Archive',
+  'bot.hint.title': '👁 Message Keeper',
   'bot.hint.body': 'Open the app — it has the feed, chats, search and settings. Commands — /help.',
   'bot.hint.footer': 'Connecting the bot: {path}',
 

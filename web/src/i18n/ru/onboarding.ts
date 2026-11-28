@@ -1,6 +1,6 @@
 export const onboarding = {
-  'onboarding.title': 'Архив переписки',
-  'onboarding.lead': 'Бот сохраняет удалённые и изменённые сообщения из ваших личных чатов.',
+  'onboarding.title': 'Хранитель сообщений',
+  'onboarding.lead': 'Сохраняет удалённые и изменённые сообщения в ваших личных чатах — ничего не пропадёт.',
   'onboarding.feat.deleted': 'Удалённые сообщения',
   'onboarding.feat.deletedText': 'Текст и файлы остаются у вас, даже если собеседник всё стёр.',
   'onboarding.feat.edits': 'Все версии правок',

@@ -56,7 +56,7 @@ export function Onboarding() {
   return (
     <div className="onb">
       <div className="hero" style={{ paddingTop: 'calc(var(--safe-t) + 28px)' }}>
-        <div className="logo"><Icon name="archive" strokeWidth={1.7} /></div>
+        <div className="logo"><Icon name="eye" strokeWidth={1.7} /></div>
         <h1 className="h1">{t('onboarding.title')}</h1>
         <p className="lead">{t('onboarding.lead')}</p>
       </div>
