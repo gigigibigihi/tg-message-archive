@@ -92,7 +92,8 @@ async function download(f) {
   if (!file?.file_path) throw new BotApiError('getFile', 400, 'Bad Request: file is not available');
   const res = await state.fetch(`${state.base}/file/bot${state.token}/${file.file_path}`);
   if (!res.ok) throw new BotApiError('getFile', res.status, `Download failed: ${res.status}`);
-  const { file_path: _omit, ...info } = file;
+  const info = { ...file };
+  delete info.file_path;
   return { info, res };
 }
 

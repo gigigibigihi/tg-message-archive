@@ -58,7 +58,7 @@ async function obtainToken(/** @type {string} */ cfgFile, /** @type {Record<stri
     } catch (e) {
       const err = /** @type {any} */ (e);
       if (err?.code === 401 || err?.code === 404) {
-        if (fromEnv || !process.stdin.isTTY) throw new Error('Токен бота не подошёл (Telegram ответил 401/404).');
+        if (fromEnv || !process.stdin.isTTY) throw new Error('Токен бота не подошёл (Telegram ответил 401/404).', { cause: e });
         console.log('Telegram не принял этот токен. Скопируйте его заново в @BotFather.');
         token = '';
         continue;

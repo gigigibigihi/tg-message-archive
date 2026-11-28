@@ -57,7 +57,7 @@ export function createServer({ distDir, token, callEndpoint }) {
     if (!NAME.test(name)) return json(res, 404, { ok: false, description: 'Not Found', type: 'NOT_FOUND' });
     const initData = verifyInitData(String(req.headers['x-telegram-init-data'] ?? ''), token);
     if (!initData) return json(res, 401, { ok: false, description: 'Unauthorized', type: 'UNAUTHORIZED' });
-    let input = {};
+    let input;
     try {
       const raw = await readBody(req);
       input = raw ? JSON.parse(raw) : {};
