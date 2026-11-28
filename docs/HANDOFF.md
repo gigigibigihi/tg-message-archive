@@ -38,11 +38,17 @@
 ## Что осталось (по порядку, подробности — `docs/deploy.md`)
 
 1. ~~@BotFather → бот → **Bot Settings → Business Mode** → включить.~~ Уже включено (Secretary Mode).
-2. @BotFather → бот → **Serverless → Enable**, затем **CLI Access → Access token** — скопировать.
-3. В форке на GitHub: вкладка **Actions** → кнопка включения workflow (у форков они выключены).
-4. В форке: **Settings → Secrets and variables → Actions → New repository secret**,
-   имя `TGCLOUD_TOKEN`, значение — токен из шага 2. Вставлять самому, никому не показывать.
-5. **Actions → Deploy to Telegram Serverless → Run workflow**, дождаться зелёного.
+2. Приложение BotFather («Open» в чате с ним) → Scip → **Serverless → Enable**, затем
+   **CLI Access → Access token** — скопировать.
+3. ~~В форке включить Actions.~~ Уже включены; ветка `style/message-keeper` влита в `main`,
+   CI на `main` зелёный (lint, typecheck, тесты, сборка, e2e).
+4. Токен в секрет и сразу деплой — одна команда в PowerShell (нужен `gh`, вошедший в GitHub);
+   она спросит секрет, вставить токен из шага 2 (ИИ-ассистент токен не вводит — это делает владелец):
+
+   ```powershell
+   gh secret set TGCLOUD_TOKEN -R gigigibigihi/tg-message-archive; if ($?) { gh workflow run "Deploy to Telegram Serverless" -R gigigibigihi/tg-message-archive }
+   ```
+5. Дождаться зелёного запуска: Actions → Deploy to Telegram Serverless.
 6. @BotFather → **Bot Settings → Configure Mini App** → адрес `https://app<цифры>.tgcloud.ai/`
    (цифры — начало токена до двоеточия; адрес печатает деплой в строке `Static:`).
 7. Telegram: **Настройки → Аккаунт → Автоматизация чатов** → добавить бота.
