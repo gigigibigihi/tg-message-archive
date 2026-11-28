@@ -92,7 +92,7 @@ describe("тексты бота: язык владельца", () => {
     await say(OWNER, "/pause");
     expect(lastHtml()).toContain("Notifications are off");
     await say(OTHER, "/start", { from: { id: OTHER, language_code: "en" } });
-    expect(lastHtml()).toContain("Connected");
+    expect(lastHtml()).toContain("Message Keeper is connected");
   });
 
   it("setMyCommands: меню по умолчанию — английское, для ru/uk/be/kk — русское", async () => {
