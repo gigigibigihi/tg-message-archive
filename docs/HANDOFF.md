@@ -24,10 +24,20 @@
 
 - [x] Форк создан, правки оформления и названия внесены, тест на `setProfile` добавлен.
 - [x] Исправлен линтер на Windows (`eslint.config.js`: `fileURLToPath` вместо `URL.pathname`).
+- [x] В BotFather у бота уже включён **Secretary Mode** — так теперь называется Business Mode
+  (документация: core.telegram.org/bots/features#secretary-bots). Шаг 1 ниже сделан.
+
+## Блокер на 28.11.2026: Serverless в листе ожидания
+
+В приложении BotFather (кнопка «Open» в чате с ним) → бот → **Serverless** написано
+«You're on the waitlist» — доступ Telegram выдаёт постепенно и пришлёт уведомление. Без Serverless
+этот проект как есть не выложить: код, база и Mini App живут именно там. Как только доступ
+придёт — продолжать с шага 2. Альтернатива на время ожидания — свой рантайм вместо платформы
+(сервер на Node, который реализует `sdk` поверх настоящего Bot API и базы), решение за владельцем.
 
 ## Что осталось (по порядку, подробности — `docs/deploy.md`)
 
-1. @BotFather → бот → **Bot Settings → Business Mode** → включить.
+1. ~~@BotFather → бот → **Bot Settings → Business Mode** → включить.~~ Уже включено (Secretary Mode).
 2. @BotFather → бот → **Serverless → Enable**, затем **CLI Access → Access token** — скопировать.
 3. В форке на GitHub: вкладка **Actions** → кнопка включения workflow (у форков они выключены).
 4. В форке: **Settings → Secrets and variables → Actions → New repository secret**,
