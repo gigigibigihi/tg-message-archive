@@ -50,7 +50,7 @@ async function obtainToken(/** @type {string} */ cfgFile, /** @type {Record<stri
       token = /** @type {string} */ (await askHidden('Вставьте токен и нажмите Enter (символы не отображаются): '));
       if (!TOKEN_RE.test(token)) { console.log('Это не похоже на токен бота (вида 123456:ABC…). Попробуйте ещё раз.'); token = ''; continue; }
     }
-    configureApi({ token });
+    configureApi({ token, apiBase: process.env.BOT_API_BASE });
     try {
       const me = await callApi('getMe');
       if (!fromEnv && cfg.botToken !== token) writeFileSync(cfgFile, JSON.stringify({ ...cfg, botToken: token }, null, 2), { mode: 0o600 });
