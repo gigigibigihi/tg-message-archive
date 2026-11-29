@@ -60,16 +60,23 @@
 подключение / сообщение / удаление → уведомления, Mini App (`/api/feed`) отдаёт архив, повторный
 апдейт не дублируется; тесты `tests/vercel.test.ts`, `tests/selfhost.test.ts`.
 
-**Шаги владельца (ИИ-ассистент ведёт по ним в браузере):**
-1. vercel.com → Sign Up → Continue with GitHub (тариф Hobby, бесплатно).
-2. Add New → Project → Import `tg-message-archive` (разрешить Vercel доступ к репозиторию) →
-   Environment Variables: `BOT_TOKEN` = токен из @BotFather (вставляет владелец) → Deploy.
-3. Проект → Storage → Create Database → Turso → создать и подключить к проекту → Deployments →
-   Redeploy.
-4. Открыть `https://<проект>.vercel.app/api/setup` — должно быть «✅ Хранитель сообщений работает».
-5. @BotFather → Bot Settings → Configure Mini App → `https://<проект>.vercel.app/` (для ссылок
-   `?startapp` из уведомлений).
-6. Telegram: Настройки → Аккаунт → Автоматизация чатов → бот Scip (владелец, проще с телефона).
+**Шаги владельца — одна ссылка** (кнопка «Deploy with Vercel» в README):
+1. Открыть ссылку → **Continue with GitHub** (вход и разрешение Vercel для GitHub).
+2. **Create** — Vercel создаст в GitHub владельца копию `message-keeper` (дальше код живёт там:
+   пуш в её `main` = новый деплой).
+3. **Turso** — принять и создать базу (бесплатно).
+4. Поле `BOT_TOKEN` — вставить токен (@BotFather → Open → Scip → Copy) → **Deploy**.
+5. Проверить `https://<проект>.vercel.app/api/setup` → «✅ Хранитель сообщений работает»
+   (адрес проекта виден в Vercel и в GitHub: `gh api repos/<логин>/message-keeper/deployments`).
+6. @BotFather → Bot Settings → Configure Mini App → `https://<проект>.vercel.app/` (для ссылок
+   `?startapp` из уведомлений; ИИ-ассистент может сделать это в Telegram Web).
+7. Telegram: Настройки → Аккаунт → Автоматизация чатов → бот Scip (владелец, проще с телефона).
+
+Ссылка установки:
+https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fgigigibigihi%2Ftg-message-archive&project-name=message-keeper&repository-name=message-keeper&env=BOT_TOKEN&envDescription=%D0%A2%D0%BE%D0%BA%D0%B5%D0%BD%20%D0%B1%D0%BE%D1%82%D0%B0%3A%20%40BotFather%20%E2%86%92%20Open%20%E2%86%92%20%D0%B1%D0%BE%D1%82%20%E2%86%92%20Copy&envLink=https%3A%2F%2Ft.me%2FBotFather&products=%255B%257B%2522type%2522%253A%2522integration%2522%252C%2522protocol%2522%253A%2522storage%2522%252C%2522productSlug%2522%253A%2522database%2522%252C%2522integrationSlug%2522%253A%2522tursocloud%2522%257D%255D
+
+Важно: пока бот на Vercel, `npm run bot` на компьютере не запускать — он сам откажется (видит
+вебхук); перехват только с `MK_TAKE_OVER=1`.
 
 Запасной вариант «на своём компьютере» (`npm run bot`, туннель cloudflared) остаётся рабочим —
 подробности в истории этого файла (коммит 40c40a7). Если позже придёт доступ к Serverless — шаги
