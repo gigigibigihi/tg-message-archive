@@ -10,6 +10,15 @@ Telegram-бот и Mini App, которые сохраняют удалённы�
   <img src="docs/screenshots/chat.png" width="200" alt="Переписка с удалённым сообщением">
   <img src="docs/screenshots/settings.png" width="200" alt="Настройки">
 </p>
+
+## Установка на Vercel (без своего компьютера)
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fgigigibigihi%2Ftg-message-archive&project-name=message-keeper&repository-name=message-keeper&env=BOT_TOKEN&envDescription=%D0%A2%D0%BE%D0%BA%D0%B5%D0%BD%20%D0%B1%D0%BE%D1%82%D0%B0%3A%20%40BotFather%20%E2%86%92%20Open%20%E2%86%92%20%D0%B1%D0%BE%D1%82%20%E2%86%92%20Copy&envLink=https%3A%2F%2Ft.me%2FBotFather&products=%255B%257B%2522type%2522%253A%2522integration%2522%252C%2522protocol%2522%253A%2522storage%2522%252C%2522productSlug%2522%253A%2522database%2522%252C%2522integrationSlug%2522%253A%2522tursocloud%2522%257D%255D)
+
+Одна кнопка: Vercel создаст копию репозитория и проект, подключит бесплатную базу
+[Turso](https://vercel.com/marketplace/tursocloud) и спросит только `BOT_TOKEN` — токен бота из
+@BotFather. После сборки бот сам ставит вебхук и кнопку «Открыть»; проверить —
+`https://<проект>.vercel.app/api/setup`. Как устроено — `selfhost/vercel/function.js`.
 <p align="center"><sub>Скриншоты сняты на демонстрационных данных.</sub></p>
 
 Одним инстансом могут пользоваться несколько человек: каждый подключает бота к своему аккаунту

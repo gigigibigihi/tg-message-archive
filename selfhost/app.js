@@ -77,6 +77,13 @@ export async function start() {
   const { token, me } = await obtainToken(cfgFile, cfg);
   log(`Бот: @${me.username} («${me.first_name}»). Данные: ${dir}`);
   if (me.can_connect_to_business === false) log('⚠️  У бота выключен Secretary/Business Mode в @BotFather — личные чаты он не увидит.');
+  // Бот уже живёт на сервере (Vercel, вебхук): опрос отсюда снял бы вебхук и увёл бота с сервера.
+  const hook = await callApi('getWebhookInfo').catch(() => null);
+  if (hook?.url && !process.env.MK_TAKE_OVER) {
+    log(`Бот уже работает на сервере (${new URL(hook.url).host}) — здесь запускать не нужно.`);
+    log('Чтобы всё же перенести его на этот компьютер: $env:MK_TAKE_OVER=1; npm run bot');
+    process.exit(1);
+  }
 
   const { created, added } = await openDb(path.join(dir, 'bot.db'));
   if (created.length) log(`База: создано таблиц — ${created.length}`);
