@@ -26,15 +26,19 @@ function defaultSql(col) {
   return ` DEFAULT '${String(v).replace(/'/g, "''")}'`;
 }
 
+/** Описание колонки для CREATE TABLE; addable — для ALTER TABLE ADD COLUMN (без PRIMARY KEY/UNIQUE). */
+export function columnDdl(c, { addable = false } = {}) {
+  let s = `${q(c.name)} ${c.getSQLType()}`;
+  if (c.primary && !addable) s += " PRIMARY KEY" + (/** @type {any} */ (c).autoIncrement ? " AUTOINCREMENT" : "");
+  // NOT NULL без DEFAULT SQLite в ADD COLUMN не примет.
+  if (c.notNull && !c.primary && (!addable || defaultSql(c))) s += " NOT NULL";
+  if (c.isUnique && !addable) s += " UNIQUE";
+  return s + defaultSql(c);
+}
+
 export function tableDdl(t) {
   const cfg = getTableConfig(t);
-  const cols = cfg.columns.map((c) => {
-    let s = `${q(c.name)} ${c.getSQLType()}`;
-    if (c.primary) s += " PRIMARY KEY" + (/** @type {any} */ (c).autoIncrement ? " AUTOINCREMENT" : "");
-    if (c.notNull && !c.primary) s += " NOT NULL";
-    if (c.isUnique) s += " UNIQUE";
-    return s + defaultSql(c);
-  });
+  const cols = cfg.columns.map((c) => columnDdl(c));
   for (const pk of cfg.primaryKeys) cols.push(`PRIMARY KEY (${pk.columns.map((c) => q(c.name)).join(", ")})`);
   const out = [`CREATE TABLE ${q(cfg.name)} (${cols.join(", ")})`];
   for (const idx of cfg.indexes) {

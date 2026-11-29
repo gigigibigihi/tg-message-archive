@@ -34,7 +34,7 @@ const platformImports = {
 };
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'node_modules/**', '.tgcloud/**', 'coverage/**', 'playwright-report/**', 'test-results/**', '.claude/**'] },
+  { ignores: ['dist/**', 'node_modules/**', '.tgcloud/**', 'coverage/**', 'playwright-report/**', 'test-results/**', '.claude/**', '.vercel/**'] },
   js.configs.recommended,
   {
     files: ['tgcloud/**/*.js'],
@@ -50,7 +50,7 @@ export default tseslint.config(
     languageOptions: { ecmaVersion: 2023, sourceType: 'script', globals: { ...globals.browser } },
   },
   {
-    files: ['sdk-shim/**/*.js', 'scripts/**/*.{js,mjs}', 'eslint.config.js'],
+    files: ['sdk-shim/**/*.js', 'scripts/**/*.{js,mjs}', 'selfhost/**/*.{js,mjs}', 'eslint.config.js'],
     languageOptions: { ecmaVersion: 2023, sourceType: 'module', globals: { ...globals.node } },
     rules: { 'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }] },
   },

@@ -35,7 +35,47 @@
 придёт — продолжать с шага 2. Альтернатива на время ожидания — свой рантайм вместо платформы
 (сервер на Node, который реализует `sdk` поверх настоящего Bot API и базы), решение за владельцем.
 
-## Что осталось (по порядку, подробности — `docs/deploy.md`)
+## ▶ ТЕКУЩАЯ РАБОТА (29.11.2026): бот на Vercel + Turso — круглосуточно, без своего компьютера
+
+Владелец хочет, чтобы бот работал **и при выключенном компьютере**, а Serverless всё ещё в листе
+ожидания. Решение владельца: бесплатный облачный сервер — **Vercel** (функция + Mini App) и
+**Turso** (облачный SQLite через интеграцию Vercel Marketplace). Вход в оба — через GitHub, без карты.
+Код бота (`tgcloud/`) не меняется; `sdk` подставляет наш рантайм `selfhost/`.
+
+**Как устроено:**
+- `selfhost/vercel/function.js` — одна функция на `/api/*`: `POST /api/telegram` — вебхук (секрет
+  в заголовке `X-Telegram-Bot-Api-Secret-Token`, выводится из токена), `POST /api/<имя>` —
+  endpoints Mini App (подпись initData), `GET /api/setup` — страница состояния по-русски; если
+  вебхук не на этом адресе — ставит вебхук, кнопку «Открыть», адрес Mini App, описание, команды.
+  Схема базы сверяется при холодном старте по отпечатку (`schema_hash` в meta).
+- `scripts/build-vercel.mjs` (`npm run vercel-build`, его зовёт `vercel.json`) — Build Output API v3:
+  `static/` (dist с меткой selfhost), `functions/api/main.func` (всё одним пакетом, libsql по HTTPS),
+  `config.json` (маршруты и заголовки безопасности). На продакшен-сборке сразу вызывает `setup()`.
+  `--local-db` — сборка для проверки на своём компьютере (база-файл).
+- Переменные проекта Vercel: `BOT_TOKEN` (вводит владелец), `TURSO_DATABASE_URL` +
+  `TURSO_AUTH_TOKEN` (ставит интеграция Turso; с префиксом тоже находятся), `OPERATOR_ID` — по желанию.
+- Продакшен-ветка Vercel — `main`.
+
+**Проверено:** собранная функция против поддельного Bot API — вебхук ставится, чужой секрет → 401,
+подключение / сообщение / удаление → уведомления, Mini App (`/api/feed`) отдаёт архив, повторный
+апдейт не дублируется; тесты `tests/vercel.test.ts`, `tests/selfhost.test.ts`.
+
+**Шаги владельца (ИИ-ассистент ведёт по ним в браузере):**
+1. vercel.com → Sign Up → Continue with GitHub (тариф Hobby, бесплатно).
+2. Add New → Project → Import `tg-message-archive` (разрешить Vercel доступ к репозиторию) →
+   Environment Variables: `BOT_TOKEN` = токен из @BotFather (вставляет владелец) → Deploy.
+3. Проект → Storage → Create Database → Turso → создать и подключить к проекту → Deployments →
+   Redeploy.
+4. Открыть `https://<проект>.vercel.app/api/setup` — должно быть «✅ Хранитель сообщений работает».
+5. @BotFather → Bot Settings → Configure Mini App → `https://<проект>.vercel.app/` (для ссылок
+   `?startapp` из уведомлений).
+6. Telegram: Настройки → Аккаунт → Автоматизация чатов → бот Scip (владелец, проще с телефона).
+
+Запасной вариант «на своём компьютере» (`npm run bot`, туннель cloudflared) остаётся рабочим —
+подробности в истории этого файла (коммит 40c40a7). Если позже придёт доступ к Serverless — шаги
+ниже; данные из Turso туда сами не переедут.
+
+## Что осталось для Serverless (по порядку, подробности — `docs/deploy.md`)
 
 1. ~~@BotFather → бот → **Bot Settings → Business Mode** → включить.~~ Уже включено (Secretary Mode).
 2. Приложение BotFather («Open» в чате с ним) → Scip → **Serverless → Enable**, затем

@@ -20,5 +20,5 @@
       "sdk/fetch": ["./sdk-shim/fetch.js"]
     }
   },
-  "include": ["tgcloud/**/*.js", "sdk-shim/**/*.js", "sdk-shim/**/*.d.ts", "tests/**/*.ts", "scripts/**/*.mjs", "scripts/**/*.js"]
+  "include": ["tgcloud/**/*.js", "sdk-shim/**/*.js", "sdk-shim/**/*.d.ts", "selfhost/**/*.js", "selfhost/**/*.mjs", "tests/**/*.ts", "scripts/**/*.mjs", "scripts/**/*.js"]
 }

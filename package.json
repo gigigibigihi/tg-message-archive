@@ -22,7 +22,9 @@
     "deploy": "npm run build && tgcloud push",
     "admin": "node scripts/admin.mjs",
     "migrate": "tgcloud migrate",
-    "status": "tgcloud status"
+    "status": "tgcloud status",
+    "bot": "node selfhost/main.js",
+    "vercel-build": "npm run build && node scripts/build-vercel.mjs"
   },
   "dependencies": {
     "ogg-opus-decoder": "^1.7.5",
