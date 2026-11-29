@@ -19,14 +19,14 @@ export const MAX_BODY = 64 * 1024 * 1024; // ответ с файлом прих
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 /** @param {http.ServerResponse} res @param {number} status @param {any} body */
-function json(res, status, body) {
+export function json(res, status, body) {
   const s = JSON.stringify(body);
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SECURITY });
   res.end(s);
 }
 
 /** @param {http.IncomingMessage} req */
-function readBody(req) {
+export function readBody(req) {
   return new Promise((resolve, reject) => {
     /** @type {Buffer[]} */
     const chunks = [];
@@ -42,6 +42,27 @@ function readBody(req) {
 }
 
 /**
+ * POST /api/<имя>: проверка подписи initData и вызов endpoint (общий для своего сервера и Vercel).
+ * @param {http.IncomingMessage} req @param {http.ServerResponse} res @param {string} name
+ * @param {{ token: string, callEndpoint: (name: string, input: any, initData: any) => Promise<{ status: number, body: any }> }} o
+ */
+export async function handleApi(req, res, name, { token, callEndpoint }) {
+  if (!NAME.test(name)) return json(res, 404, { ok: false, description: 'Not Found', type: 'NOT_FOUND' });
+  const initData = verifyInitData(String(req.headers['x-telegram-init-data'] ?? ''), token);
+  if (!initData) return json(res, 401, { ok: false, description: 'Unauthorized', type: 'UNAUTHORIZED' });
+  let input;
+  try {
+    const raw = await readBody(req);
+    input = raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    const status = /** @type {any} */ (e)?.status ?? 400;
+    return json(res, status, { ok: false, description: status === 413 ? 'Payload Too Large' : 'Bad Request', type: 'ERROR' });
+  }
+  const r = await callEndpoint(name, input, initData);
+  return json(res, r.status, r.body);
+}
+
+/**
  * @param {{ distDir: string, token: string, callEndpoint: (name: string, input: any, initData: any) => Promise<{ status: number, body: any }> }} o
  */
 export function createServer({ distDir, token, callEndpoint }) {
@@ -52,22 +73,6 @@ export function createServer({ distDir, token, callEndpoint }) {
   const index = async () => (indexHtml ??= (await readFile(path.join(root, 'index.html'), 'utf8'))
     .replace('<head>', '<head>\n    <meta name="app-runtime" content="selfhost" />'));
 
-  /** @param {http.IncomingMessage} req @param {http.ServerResponse} res @param {string} name */
-  async function apiCall(req, res, name) {
-    if (!NAME.test(name)) return json(res, 404, { ok: false, description: 'Not Found', type: 'NOT_FOUND' });
-    const initData = verifyInitData(String(req.headers['x-telegram-init-data'] ?? ''), token);
-    if (!initData) return json(res, 401, { ok: false, description: 'Unauthorized', type: 'UNAUTHORIZED' });
-    let input;
-    try {
-      const raw = await readBody(req);
-      input = raw ? JSON.parse(raw) : {};
-    } catch (e) {
-      const status = /** @type {any} */ (e)?.status ?? 400;
-      return json(res, status, { ok: false, description: status === 413 ? 'Payload Too Large' : 'Bad Request', type: 'ERROR' });
-    }
-    const r = await callEndpoint(name, input, initData);
-    return json(res, r.status, r.body);
-  }
 
   /** @param {http.ServerResponse} res @param {string} pathname @param {boolean} head */
   async function serveStatic(res, pathname, head) {
@@ -103,7 +108,7 @@ export function createServer({ distDir, token, callEndpoint }) {
       const url = new URL(req.url ?? '/', 'http://localhost');
       if (url.pathname.startsWith('/api/')) {
         if (req.method !== 'POST') return json(res, 405, { ok: false, description: 'Method Not Allowed', type: 'ERROR' });
-        return await apiCall(req, res, url.pathname.slice('/api/'.length));
+        return await handleApi(req, res, url.pathname.slice('/api/'.length), { token, callEndpoint });
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { ok: false, description: 'Method Not Allowed', type: 'ERROR' });
       return await serveStatic(res, url.pathname, req.method === 'HEAD');

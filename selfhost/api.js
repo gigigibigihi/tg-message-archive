@@ -65,8 +65,11 @@ export async function callApi(method, params = {}, attempt = 0) {
       ? { method: 'POST', body: enc.form }
       : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(enc.json) });
   } catch (e) {
-    // Сетевой сбой: сообщение без URL (в нём токен).
-    throw new BotApiError(method, 0, `Network error: ${/** @type {any} */ (e)?.cause?.code ?? /** @type {any} */ (e)?.name ?? 'fetch failed'}`);
+    // Сетевой сбой (чаще всего оборванное соединение): повторить, затем отдать как 503 —
+    // код бота считает такую ошибку временной и ставит сообщение в очередь.
+    // Текст без URL: в нём токен.
+    if (attempt < 2) { await sleep(300 * (attempt + 1)); return callApi(method, params, attempt + 1); }
+    throw new BotApiError(method, 503, `Network error: ${/** @type {any} */ (e)?.cause?.code ?? /** @type {any} */ (e)?.name ?? 'fetch failed'}`);
   }
   /** @type {any} */
   let body = null;

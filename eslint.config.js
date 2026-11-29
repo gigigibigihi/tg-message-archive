@@ -34,7 +34,7 @@ const platformImports = {
 };
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'node_modules/**', '.tgcloud/**', 'coverage/**', 'playwright-report/**', 'test-results/**', '.claude/**'] },
+  { ignores: ['dist/**', 'node_modules/**', '.tgcloud/**', 'coverage/**', 'playwright-report/**', 'test-results/**', '.claude/**', '.vercel/**'] },
   js.configs.recommended,
   {
     files: ['tgcloud/**/*.js'],

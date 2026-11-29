@@ -33,11 +33,11 @@ export async function botId() {
 }
 
 /**
- * Разрешённые адреса Mini App — только хосты tgcloud и быстрые туннели Cloudflare своего
- * рантайма (selfhost/), чтобы в кнопки не попало чужое.
+ * Разрешённые адреса Mini App — только хосты tgcloud, быстрые туннели Cloudflare своего
+ * рантайма (selfhost/) и проекты Vercel, чтобы в кнопки не попало чужое.
  */
 export const isAppUrl = (u) => typeof u === 'string'
-  && /^https:\/\/(app\d+\.tgcloud\.ai|[a-z0-9]+(-[a-z0-9]+)*\.trycloudflare\.com)\/?$/.test(u);
+  && /^https:\/\/(app\d+\.tgcloud\.ai|[a-z0-9]+(-[a-z0-9]+)*\.(trycloudflare\.com|vercel\.app))\/?$/.test(u);
 
 export async function instanceAppUrl() {
   const v = await getMeta('app_url');
